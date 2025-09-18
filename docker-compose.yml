@@ -1,0 +1,122 @@
+services:
+  mongo1_7:
+    container_name: mongo1_7
+    image: mongo:${MONGO_VERSION:-7}
+    command: ["--replSet", "${MONGO_REPLICA_SET}", "--bind_ip_all", "--keyFile", "/etc/mongodb/pki/keyfile"]
+    restart: unless-stopped
+    ports:
+      - "${EXTERNAL_IP}:${MONGO1_PORT}:27017"
+    networks:
+      - mongo-cluster
+    volumes:
+      - ${KEYFILE_PATH}:/etc/mongodb/pki/keyfile:ro
+      - "${MONGO_DATA_PATH}/mongo1_data:/data/db"
+      - "${MONGO_DATA_PATH}/mongo1_config:/data/configdb"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  mongo2_7:
+    image: mongo:${MONGO_VERSION:-7}
+    container_name: mongo2_7
+    command: ["--replSet", "${MONGO_REPLICA_SET}", "--bind_ip_all", "--keyFile", "/etc/mongodb/pki/keyfile"]
+    restart: unless-stopped
+    ports:
+      - "${EXTERNAL_IP}:${MONGO2_PORT}:27017"
+    networks:
+      - mongo-cluster
+    volumes:
+      - ${KEYFILE_PATH}:/etc/mongodb/pki/keyfile:ro
+      - "${MONGO_DATA_PATH}/mongo2_data:/data/db"
+      - "${MONGO_DATA_PATH}/mongo2_config:/data/configdb"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  mongo3_7:
+    image: mongo:${MONGO_VERSION:-7}
+    container_name: mongo3_7
+    command: ["--replSet", "${MONGO_REPLICA_SET}", "--bind_ip_all", "--keyFile", "/etc/mongodb/pki/keyfile"]
+    restart: unless-stopped
+    ports:
+      - "${EXTERNAL_IP}:${MONGO3_PORT}:27017"
+    networks:
+      - mongo-cluster
+    volumes:
+      - ${KEYFILE_PATH}:/etc/mongodb/pki/keyfile:ro
+      - "${MONGO_DATA_PATH}/mongo3_data:/data/db"
+      - "${MONGO_DATA_PATH}/mongo3_config:/data/configdb"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  haproxy7:
+    image: haproxy:2.8-alpine
+    container_name: haproxy7
+    restart: unless-stopped
+    ports:
+      - "${EXTERNAL_IP}:${HAPROXY_WRITE_PORT}:27026"  # Write frontend
+      - "${EXTERNAL_IP}:${HAPROXY_READ_PORT}:27027"   # Read frontend
+      - "${EXTERNAL_IP}:${HAPROXY_STATS_PORT}:8405"   # Stats interface
+    networks:
+      - mongo-cluster
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      mongo1_7:
+        condition: service_healthy
+      mongo2_7:
+        condition: service_healthy
+      mongo3_7:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "sh", "-c", "pgrep haproxy > /dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  mongo-cluster:
+    external: true
+    name: mongo-cluster

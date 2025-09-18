@@ -1,0 +1,12 @@
+# Cron jobs for MongoDB maintenance
+
+# Backup every Sunday at 2:00 AM (weekly backup)
+0 2 * * 0 /root/mongodb/backup.sh backup >> /var/log/mongodb_backup.log 2>&1
+
+# Health check every 5 minutes
+*/5 * * * * /root/mongodb/health_check.sh >> /var/log/mongodb_health.log 2>&1
+
+# Weekly log rotation (every Sunday at 3:00 AM)
+0 3 * * 0 /usr/sbin/logrotate -f /etc/logrotate.d/mongodb
+
+# End of crontab (newline required)

@@ -1,0 +1,40 @@
+# Environment variables with sensitive data
+.env
+.env.local
+.env.production
+
+# MongoDB keyfile (regenerate on each deployment)
+rs_keyfile
+
+# Tailscale configuration (if any)
+tailscale.key
+tailscale.conf
+
+# Log files
+*.log
+/var/log/mongodb_*.log
+
+# Backup files (store separately in production)
+backups/
+*.tar.gz
+*.bak
+
+# Docker volumes and data
+mongo*_data/
+mongo*_config/
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.Trash-*
+ehthumbs.db
